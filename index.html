@@ -1,0 +1,499 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Cupón Dental</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f1ff;
+            color: #211936;
+        }
+
+        header {
+            background: linear-gradient(135deg, #6d28d9, #a855f7);
+            color: white;
+            padding: 28px 36px;
+            border-bottom-left-radius: 28px;
+            border-bottom-right-radius: 28px;
+            box-shadow: 0 8px 25px rgba(88, 28, 135, 0.25);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 34px;
+            font-weight: 800;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            font-size: 15px;
+            opacity: 0.95;
+        }
+
+        .container {
+            padding: 28px 36px;
+        }
+
+        .filters {
+            background: white;
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 24px;
+            box-shadow: 0 6px 18px rgba(80, 48, 120, 0.12);
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filters label {
+            font-weight: bold;
+            color: #4c1d95;
+        }
+
+        select {
+            padding: 10px 14px;
+            border: 1px solid #c4b5fd;
+            border-radius: 12px;
+            font-size: 15px;
+            background: #faf7ff;
+            color: #211936;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 6px 18px rgba(80, 48, 120, 0.12);
+            border-top: 5px solid #8b5cf6;
+        }
+
+        .card h3 {
+            margin: 0 0 10px;
+            font-size: 13px;
+            color: #6b21a8;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .card .number {
+            font-size: 32px;
+            font-weight: 800;
+            color: #211936;
+        }
+
+        .card .small {
+            margin-top: 6px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 22px;
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: 0 6px 18px rgba(80, 48, 120, 0.12);
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            color: #4c1d95;
+            font-size: 20px;
+        }
+
+        .chart-box {
+            height: 360px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            overflow: hidden;
+            border-radius: 18px;
+        }
+
+        th {
+            background: #ede9fe;
+            color: #4c1d95;
+            font-size: 13px;
+            text-align: left;
+            padding: 12px;
+        }
+
+        td {
+            padding: 11px 12px;
+            border-bottom: 1px solid #eee7ff;
+            font-size: 13px;
+        }
+
+        tr:hover {
+            background: #faf5ff;
+        }
+
+        .badge {
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #ede9fe;
+            color: #5b21b6;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .footer {
+            margin-top: 26px;
+            text-align: center;
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        @media(max-width: 1200px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 700px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 22px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Dashboard Cupón Dental</h1>
+    <p>Análisis de trámites formalizados, cupón dental aceptado y distribución por región.</p>
+</header>
+
+<div class="container">
+
+    <div class="filters">
+        <label for="regionSelect">Filtrar por región:</label>
+        <select id="regionSelect" onchange="actualizarDashboard()">
+            <option value="TODAS">Todas las regiones</option>
+        </select>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Trámites formalizados</h3>
+            <div class="number" id="kpiFormalizados">0</div>
+            <div class="small">Base real del análisis</div>
+        </div>
+
+        <div class="card">
+            <h3>Cupón dental aceptado</h3>
+            <div class="number" id="kpiAceptado">0</div>
+            <div class="small">Aceptados</div>
+        </div>
+
+        <div class="card">
+            <h3>Cupón / Total</h3>
+            <div class="number" id="kpiPorcentaje">0%</div>
+            <div class="small">Aceptado entre trámites formalizados</div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="panel">
+            <h2>Cupón dental aceptado por región</h2>
+            <div class="chart-box">
+                <canvas id="chartRegion"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Distribución de cupón dental</h2>
+            <div class="chart-box">
+                <canvas id="chartCupon"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Resumen del filtro</h2>
+        <table>
+            <tbody>
+                <tr>
+                    <th>Región seleccionada</th>
+                    <td id="tablaRegionFiltro">Todas</td>
+                </tr>
+                <tr>
+                    <th>Trámites formalizados</th>
+                    <td id="tablaTotalFiltro">0</td>
+                </tr>
+                <tr>
+                    <th>Cupón dental aceptado</th>
+                    <td id="tablaAceptadoFiltro">0</td>
+                </tr>
+                <tr>
+                    <th>Sin cupón dental aceptado</th>
+                    <td id="tablaNoAceptadoFiltro">0</td>
+                </tr>
+                <tr>
+                    <th>Cupón dental / trámites formalizados</th>
+                    <td id="tablaPorcentajeFiltro">0%</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <br>
+
+    <div class="panel">
+        <h2>Detalle por región</h2>
+        <table id="tablaRegiones">
+            <thead>
+                <tr>
+                    <th>Región</th>
+                    <th>Trámites formalizados</th>
+                    <th>Cupón dental aceptado</th>
+                    <th>Sin cupón dental aceptado</th>
+                    <th>Cupón dental / Total</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        Dashboard generado automáticamente | Fecha de generación: <span id="fechaGeneracion"></span>
+    </div>
+
+</div>
+
+<script>
+const DATA = {"kpis": {"total_formalizados": 3579, "total_cupon_aceptado": 124, "total_sin_cupon_aceptado": 3455, "porcentaje_cupon": 3.46, "fecha_generacion": "15/05/2026 19:22"}, "regiones": [{"REGION": "21.0", "TRAMITES_FORMALIZADOS": 201, "CUPON_DENTAL_ACEPTADO": 16, "SIN_CUPON_DENTAL_ACEPTADO": 185, "PORCENTAJE_CUPON_DENTAL": 7.96}, {"REGION": "8.0", "TRAMITES_FORMALIZADOS": 408, "CUPON_DENTAL_ACEPTADO": 26, "SIN_CUPON_DENTAL_ACEPTADO": 382, "PORCENTAJE_CUPON_DENTAL": 6.37}, {"REGION": "20.0", "TRAMITES_FORMALIZADOS": 401, "CUPON_DENTAL_ACEPTADO": 21, "SIN_CUPON_DENTAL_ACEPTADO": 380, "PORCENTAJE_CUPON_DENTAL": 5.24}, {"REGION": "23.0", "TRAMITES_FORMALIZADOS": 316, "CUPON_DENTAL_ACEPTADO": 16, "SIN_CUPON_DENTAL_ACEPTADO": 300, "PORCENTAJE_CUPON_DENTAL": 5.06}, {"REGION": "3.0", "TRAMITES_FORMALIZADOS": 229, "CUPON_DENTAL_ACEPTADO": 11, "SIN_CUPON_DENTAL_ACEPTADO": 218, "PORCENTAJE_CUPON_DENTAL": 4.8}, {"REGION": "4.2", "TRAMITES_FORMALIZADOS": 143, "CUPON_DENTAL_ACEPTADO": 5, "SIN_CUPON_DENTAL_ACEPTADO": 138, "PORCENTAJE_CUPON_DENTAL": 3.5}, {"REGION": "11.0", "TRAMITES_FORMALIZADOS": 267, "CUPON_DENTAL_ACEPTADO": 8, "SIN_CUPON_DENTAL_ACEPTADO": 259, "PORCENTAJE_CUPON_DENTAL": 3.0}, {"REGION": "9.0", "TRAMITES_FORMALIZADOS": 130, "CUPON_DENTAL_ACEPTADO": 3, "SIN_CUPON_DENTAL_ACEPTADO": 127, "PORCENTAJE_CUPON_DENTAL": 2.31}, {"REGION": "13.0", "TRAMITES_FORMALIZADOS": 446, "CUPON_DENTAL_ACEPTADO": 9, "SIN_CUPON_DENTAL_ACEPTADO": 437, "PORCENTAJE_CUPON_DENTAL": 2.02}, {"REGION": "1.0", "TRAMITES_FORMALIZADOS": 109, "CUPON_DENTAL_ACEPTADO": 2, "SIN_CUPON_DENTAL_ACEPTADO": 107, "PORCENTAJE_CUPON_DENTAL": 1.83}, {"REGION": "19.0", "TRAMITES_FORMALIZADOS": 166, "CUPON_DENTAL_ACEPTADO": 3, "SIN_CUPON_DENTAL_ACEPTADO": 163, "PORCENTAJE_CUPON_DENTAL": 1.81}, {"REGION": "22.0", "TRAMITES_FORMALIZADOS": 228, "CUPON_DENTAL_ACEPTADO": 2, "SIN_CUPON_DENTAL_ACEPTADO": 226, "PORCENTAJE_CUPON_DENTAL": 0.88}, {"REGION": "2.0", "TRAMITES_FORMALIZADOS": 163, "CUPON_DENTAL_ACEPTADO": 1, "SIN_CUPON_DENTAL_ACEPTADO": 162, "PORCENTAJE_CUPON_DENTAL": 0.61}, {"REGION": "4.1", "TRAMITES_FORMALIZADOS": 166, "CUPON_DENTAL_ACEPTADO": 1, "SIN_CUPON_DENTAL_ACEPTADO": 165, "PORCENTAJE_CUPON_DENTAL": 0.6}, {"REGION": "15.0", "TRAMITES_FORMALIZADOS": 119, "CUPON_DENTAL_ACEPTADO": 0, "SIN_CUPON_DENTAL_ACEPTADO": 119, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "14.0", "TRAMITES_FORMALIZADOS": 18, "CUPON_DENTAL_ACEPTADO": 0, "SIN_CUPON_DENTAL_ACEPTADO": 18, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "16.0", "TRAMITES_FORMALIZADOS": 21, "CUPON_DENTAL_ACEPTADO": 0, "SIN_CUPON_DENTAL_ACEPTADO": 21, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.3", "TRAMITES_FORMALIZADOS": 48, "CUPON_DENTAL_ACEPTADO": 0, "SIN_CUPON_DENTAL_ACEPTADO": 48, "PORCENTAJE_CUPON_DENTAL": 0.0}], "cupon": [{"CUPON DENTAL": "ACEPTADO", "TOTAL_TRAMITES": 124, "PORCENTAJE_DEL_TOTAL": 3.46}, {"CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 3455, "PORCENTAJE_DEL_TOTAL": 96.54}], "cupon_region": [{"REGION": "1.0", "CUPON DENTAL": "ACEPTADO", "TOTAL_TRAMITES": 2}, {"REGION": "1.0", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 107}, {"REGION": "11.0", "CUPON DENTAL": "ACEPTADO", "TOTAL_TRAMITES": 8}, {"REGION": "11.0", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 259}, {"REGION": "13.0", "CUPON DENTAL": "ACEPTADO", "TOTAL_TRAMITES": 9}, {"REGION": "13.0", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 437}, {"REGION": "14.0", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 18}, {"REGION": "15.0", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 119}, {"REGION": "16.0", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 21}, {"REGION": "19.0", "CUPON DENTAL": "ACEPTADO", "TOTAL_TRAMITES": 3}, {"REGION": "19.0", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 163}, {"REGION": "2.0", "CUPON DENTAL": "ACEPTADO", "TOTAL_TRAMITES": 1}, {"REGION": "2.0", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 162}, {"REGION": "20.0", "CUPON DENTAL": "ACEPTADO", "TOTAL_TRAMITES": 21}, {"REGION": "20.0", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 380}, {"REGION": "21.0", "CUPON DENTAL": "ACEPTADO", "TOTAL_TRAMITES": 16}, {"REGION": "21.0", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 185}, {"REGION": "22.0", "CUPON DENTAL": "ACEPTADO", "TOTAL_TRAMITES": 2}, {"REGION": "22.0", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 226}, {"REGION": "23.0", "CUPON DENTAL": "ACEPTADO", "TOTAL_TRAMITES": 16}, {"REGION": "23.0", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 300}, {"REGION": "3.0", "CUPON DENTAL": "ACEPTADO", "TOTAL_TRAMITES": 11}, {"REGION": "3.0", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 218}, {"REGION": "4.1", "CUPON DENTAL": "ACEPTADO", "TOTAL_TRAMITES": 1}, {"REGION": "4.1", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 165}, {"REGION": "4.2", "CUPON DENTAL": "ACEPTADO", "TOTAL_TRAMITES": 5}, {"REGION": "4.2", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 138}, {"REGION": "4.3", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 48}, {"REGION": "8.0", "CUPON DENTAL": "ACEPTADO", "TOTAL_TRAMITES": 26}, {"REGION": "8.0", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 382}, {"REGION": "9.0", "CUPON DENTAL": "ACEPTADO", "TOTAL_TRAMITES": 3}, {"REGION": "9.0", "CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 127}]};
+
+let chartRegion = null;
+let chartCupon = null;
+
+function formatoNumero(n) {
+    return Number(n || 0).toLocaleString("es-MX");
+}
+
+function formatoPorcentaje(n) {
+    return Number(n || 0).toFixed(2) + "%";
+}
+
+function sumar(lista, campo) {
+    return lista.reduce((acc, item) => acc + Number(item[campo] || 0), 0);
+}
+
+function llenarFiltroRegiones() {
+    const select = document.getElementById("regionSelect");
+
+    DATA.regiones.forEach(row => {
+        const option = document.createElement("option");
+        option.value = row.REGION;
+        option.textContent = row.REGION;
+        select.appendChild(option);
+    });
+}
+
+function datosRegionFiltrados() {
+    const region = document.getElementById("regionSelect").value;
+
+    if (region === "TODAS") {
+        return DATA.regiones;
+    }
+
+    return DATA.regiones.filter(row => row.REGION === region);
+}
+
+function datosCuponFiltrados() {
+    const region = document.getElementById("regionSelect").value;
+
+    if (region === "TODAS") {
+        return DATA.cupon;
+    }
+
+    return DATA.cupon_region
+        .filter(row => row.REGION === region)
+        .map(row => ({
+            "CUPON DENTAL": row["CUPON DENTAL"],
+            "TOTAL_TRAMITES": row["TOTAL_TRAMITES"]
+        }));
+}
+
+function actualizarKpis() {
+    const region = document.getElementById("regionSelect").value;
+    const rows = datosRegionFiltrados();
+
+    let totalFormalizados = sumar(rows, "TRAMITES_FORMALIZADOS");
+    let totalAceptado = sumar(rows, "CUPON_DENTAL_ACEPTADO");
+    let totalNoAceptado = sumar(rows, "SIN_CUPON_DENTAL_ACEPTADO");
+
+    let porcentaje = totalFormalizados > 0
+        ? (totalAceptado / totalFormalizados) * 100
+        : 0;
+
+    document.getElementById("kpiFormalizados").textContent = formatoNumero(totalFormalizados);
+    document.getElementById("kpiAceptado").textContent = formatoNumero(totalAceptado);
+    document.getElementById("kpiPorcentaje").textContent = formatoPorcentaje(porcentaje);
+
+    document.getElementById("tablaRegionFiltro").textContent = region === "TODAS" ? "Todas" : region;
+    document.getElementById("tablaTotalFiltro").textContent = formatoNumero(totalFormalizados);
+    document.getElementById("tablaAceptadoFiltro").textContent = formatoNumero(totalAceptado);
+    document.getElementById("tablaNoAceptadoFiltro").textContent = formatoNumero(totalNoAceptado);
+    document.getElementById("tablaPorcentajeFiltro").textContent = formatoPorcentaje(porcentaje);
+}
+
+function crearGraficaRegion() {
+    const rows = datosRegionFiltrados();
+
+    const labels = rows.map(row => row.REGION);
+    const aceptados = rows.map(row => row.CUPON_DENTAL_ACEPTADO);
+    const totales = rows.map(row => row.TRAMITES_FORMALIZADOS);
+
+    if (chartRegion) {
+        chartRegion.destroy();
+    }
+
+    chartRegion = new Chart(document.getElementById("chartRegion"), {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: "Cupón dental aceptado",
+                    data: aceptados,
+                    backgroundColor: "#8b5cf6",
+                    borderRadius: 8
+                },
+                {
+                    label: "Trámites formalizados",
+                    data: totales,
+                    backgroundColor: "#c4b5fd",
+                    borderRadius: 8
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function crearGraficaCupon() {
+    const rows = datosCuponFiltrados();
+
+    const labels = rows.map(row => row["CUPON DENTAL"]);
+    const valores = rows.map(row => row.TOTAL_TRAMITES);
+
+    if (chartCupon) {
+        chartCupon.destroy();
+    }
+
+    chartCupon = new Chart(document.getElementById("chartCupon"), {
+        type: "doughnut",
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    data: valores,
+                    backgroundColor: [
+                        "#7c3aed",
+                        "#c4b5fd"
+                    ]
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+}
+
+function llenarTablaRegiones() {
+    const tbody = document.querySelector("#tablaRegiones tbody");
+    tbody.innerHTML = "";
+
+    const rows = datosRegionFiltrados();
+
+    rows.forEach(row => {
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td><span class="badge">${row.REGION}</span></td>
+            <td>${formatoNumero(row.TRAMITES_FORMALIZADOS)}</td>
+            <td>${formatoNumero(row.CUPON_DENTAL_ACEPTADO)}</td>
+            <td>${formatoNumero(row.SIN_CUPON_DENTAL_ACEPTADO)}</td>
+            <td><strong>${formatoPorcentaje(row.PORCENTAJE_CUPON_DENTAL)}</strong></td>
+        `;
+
+        tbody.appendChild(tr);
+    });
+}
+
+function actualizarDashboard() {
+    actualizarKpis();
+    crearGraficaRegion();
+    crearGraficaCupon();
+    llenarTablaRegiones();
+}
+
+llenarFiltroRegiones();
+document.getElementById("fechaGeneracion").textContent = DATA.kpis.fecha_generacion;
+actualizarDashboard();
+
+</script>
+
+</body>
+</html>
