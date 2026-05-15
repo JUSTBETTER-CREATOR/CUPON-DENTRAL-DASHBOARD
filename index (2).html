@@ -1,0 +1,592 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Cupón Dental</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f1ff;
+            color: #211936;
+        }
+
+        header {
+            background: linear-gradient(135deg, #6d28d9, #a855f7);
+            color: white;
+            padding: 28px 36px;
+            border-bottom-left-radius: 28px;
+            border-bottom-right-radius: 28px;
+            box-shadow: 0 8px 25px rgba(88, 28, 135, 0.25);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 34px;
+            font-weight: 800;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            font-size: 15px;
+            opacity: 0.95;
+        }
+
+        .container {
+            padding: 28px 36px;
+        }
+
+        .filters {
+            background: white;
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 24px;
+            box-shadow: 0 6px 18px rgba(80, 48, 120, 0.12);
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filters label {
+            font-weight: bold;
+            color: #4c1d95;
+        }
+
+        select {
+            padding: 10px 14px;
+            border: 1px solid #c4b5fd;
+            border-radius: 12px;
+            font-size: 15px;
+            background: #faf7ff;
+            color: #211936;
+            max-width: 420px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 6px 18px rgba(80, 48, 120, 0.12);
+            border-top: 5px solid #8b5cf6;
+        }
+
+        .card h3 {
+            margin: 0 0 10px;
+            font-size: 13px;
+            color: #6b21a8;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .card .number {
+            font-size: 30px;
+            font-weight: 800;
+            color: #211936;
+        }
+
+        .card .small {
+            margin-top: 6px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 22px;
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: 0 6px 18px rgba(80, 48, 120, 0.12);
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            color: #4c1d95;
+            font-size: 20px;
+        }
+
+        .chart-box {
+            height: 360px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            overflow: hidden;
+            border-radius: 18px;
+        }
+
+        th {
+            background: #ede9fe;
+            color: #4c1d95;
+            font-size: 13px;
+            text-align: left;
+            padding: 12px;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 11px 12px;
+            border-bottom: 1px solid #eee7ff;
+            font-size: 13px;
+        }
+
+        tr:hover {
+            background: #faf5ff;
+        }
+
+        .badge {
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #ede9fe;
+            color: #5b21b6;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .table-box {
+            max-height: 520px;
+            overflow-y: auto;
+            border-radius: 18px;
+        }
+
+        .footer {
+            margin-top: 26px;
+            text-align: center;
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        @media(max-width: 1200px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 700px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 22px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Dashboard Cupón Dental</h1>
+    <p>
+        Análisis de trámites formalizados, cupón dental aceptado y distribución por región y tienda.
+        Información hasta: <strong id="fechaHastaHeader"></strong>
+    </p>
+</header>
+
+<div class="container">
+
+    <div class="filters">
+        <label for="regionSelect">Filtrar por región:</label>
+        <select id="regionSelect" onchange="actualizarFiltroTiendasYDashboard()">
+            <option value="TODAS">Todas las regiones</option>
+        </select>
+
+        <label for="tiendaSelect">Filtrar por tienda:</label>
+        <select id="tiendaSelect" onchange="actualizarDashboard()">
+            <option value="TODAS">Todas las tiendas</option>
+        </select>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Información hasta</h3>
+            <div class="number" id="kpiFechaHasta">--</div>
+            <div class="small">Fecha máxima detectada</div>
+        </div>
+
+        <div class="card">
+            <h3>Trámites formalizados</h3>
+            <div class="number" id="kpiFormalizados">0</div>
+            <div class="small">Base real del análisis</div>
+        </div>
+
+        <div class="card">
+            <h3>Cupón dental aceptado</h3>
+            <div class="number" id="kpiAceptado">0</div>
+            <div class="small">Aceptados</div>
+        </div>
+
+        <div class="card">
+            <h3>Cupón / Total</h3>
+            <div class="number" id="kpiPorcentaje">0%</div>
+            <div class="small">Aceptado entre trámites formalizados</div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="panel">
+            <h2>Cupón dental aceptado por región</h2>
+            <div class="chart-box">
+                <canvas id="chartRegion"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Distribución de cupón dental</h2>
+            <div class="chart-box">
+                <canvas id="chartCupon"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Resumen del filtro</h2>
+        <table>
+            <tbody>
+                <tr>
+                    <th>Región seleccionada</th>
+                    <td id="tablaRegionFiltro">Todas</td>
+                </tr>
+                <tr>
+                    <th>Tienda seleccionada</th>
+                    <td id="tablaTiendaFiltro">Todas</td>
+                </tr>
+                <tr>
+                    <th>Trámites formalizados</th>
+                    <td id="tablaTotalFiltro">0</td>
+                </tr>
+                <tr>
+                    <th>Cupón dental aceptado</th>
+                    <td id="tablaAceptadoFiltro">0</td>
+                </tr>
+                <tr>
+                    <th>Cupón dental rechazado</th>
+                    <td id="tablaRechazadoFiltro">0</td>
+                </tr>
+                <tr>
+                    <th>Cupón dental / trámites formalizados</th>
+                    <td id="tablaPorcentajeFiltro">0%</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <br>
+
+    <div class="panel">
+        <h2>Detalle por tienda</h2>
+        <div class="table-box">
+            <table id="tablaTiendas">
+                <thead>
+                    <tr>
+                        <th>Región</th>
+                        <th>Tienda</th>
+                        <th>Trámites formalizados</th>
+                        <th>Cupón dental aceptado</th>
+                        <th>Cupón dental rechazado</th>
+                        <th>Cupón dental / Total</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="footer">
+        Dashboard generado automáticamente | Fecha de generación: <span id="fechaGeneracion"></span>
+    </div>
+
+</div>
+
+<script>
+const DATA = {"kpis": {"total_formalizados": 3581, "total_cupon_aceptado": 124, "total_cupon_rechazado": 3457, "porcentaje_cupon": 3.46, "fecha_hasta": "14/05/2026", "fecha_generacion": "15/05/2026 22:29"}, "regiones": [{"REGION": "21.0", "TRAMITES_FORMALIZADOS": 201, "CUPON_DENTAL_ACEPTADO": 16, "CUPON_DENTAL_RECHAZADO": 185, "PORCENTAJE_CUPON_DENTAL": 7.96}, {"REGION": "8.0", "TRAMITES_FORMALIZADOS": 408, "CUPON_DENTAL_ACEPTADO": 26, "CUPON_DENTAL_RECHAZADO": 382, "PORCENTAJE_CUPON_DENTAL": 6.37}, {"REGION": "20.0", "TRAMITES_FORMALIZADOS": 401, "CUPON_DENTAL_ACEPTADO": 21, "CUPON_DENTAL_RECHAZADO": 380, "PORCENTAJE_CUPON_DENTAL": 5.24}, {"REGION": "23.0", "TRAMITES_FORMALIZADOS": 316, "CUPON_DENTAL_ACEPTADO": 16, "CUPON_DENTAL_RECHAZADO": 300, "PORCENTAJE_CUPON_DENTAL": 5.06}, {"REGION": "3.0", "TRAMITES_FORMALIZADOS": 229, "CUPON_DENTAL_ACEPTADO": 11, "CUPON_DENTAL_RECHAZADO": 218, "PORCENTAJE_CUPON_DENTAL": 4.8}, {"REGION": "4.2", "TRAMITES_FORMALIZADOS": 143, "CUPON_DENTAL_ACEPTADO": 5, "CUPON_DENTAL_RECHAZADO": 138, "PORCENTAJE_CUPON_DENTAL": 3.5}, {"REGION": "11.0", "TRAMITES_FORMALIZADOS": 268, "CUPON_DENTAL_ACEPTADO": 8, "CUPON_DENTAL_RECHAZADO": 260, "PORCENTAJE_CUPON_DENTAL": 2.99}, {"REGION": "9.0", "TRAMITES_FORMALIZADOS": 130, "CUPON_DENTAL_ACEPTADO": 3, "CUPON_DENTAL_RECHAZADO": 127, "PORCENTAJE_CUPON_DENTAL": 2.31}, {"REGION": "13.0", "TRAMITES_FORMALIZADOS": 447, "CUPON_DENTAL_ACEPTADO": 9, "CUPON_DENTAL_RECHAZADO": 438, "PORCENTAJE_CUPON_DENTAL": 2.01}, {"REGION": "1.0", "TRAMITES_FORMALIZADOS": 109, "CUPON_DENTAL_ACEPTADO": 2, "CUPON_DENTAL_RECHAZADO": 107, "PORCENTAJE_CUPON_DENTAL": 1.83}, {"REGION": "19.0", "TRAMITES_FORMALIZADOS": 166, "CUPON_DENTAL_ACEPTADO": 3, "CUPON_DENTAL_RECHAZADO": 163, "PORCENTAJE_CUPON_DENTAL": 1.81}, {"REGION": "22.0", "TRAMITES_FORMALIZADOS": 228, "CUPON_DENTAL_ACEPTADO": 2, "CUPON_DENTAL_RECHAZADO": 226, "PORCENTAJE_CUPON_DENTAL": 0.88}, {"REGION": "2.0", "TRAMITES_FORMALIZADOS": 163, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 162, "PORCENTAJE_CUPON_DENTAL": 0.61}, {"REGION": "4.1", "TRAMITES_FORMALIZADOS": 166, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 165, "PORCENTAJE_CUPON_DENTAL": 0.6}, {"REGION": "15.0", "TRAMITES_FORMALIZADOS": 119, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 119, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "14.0", "TRAMITES_FORMALIZADOS": 18, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 18, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "16.0", "TRAMITES_FORMALIZADOS": 21, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 21, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.3", "TRAMITES_FORMALIZADOS": 48, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 48, "PORCENTAJE_CUPON_DENTAL": 0.0}], "tiendas": [{"REGION": "1.0", "TIENDA": "4982 - SAMS MACRO PLAZA", "TRAMITES_FORMALIZADOS": 8, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 7, "PORCENTAJE_CUPON_DENTAL": 12.5}, {"REGION": "1.0", "TIENDA": "2304 - WM MEXICALI", "TRAMITES_FORMALIZADOS": 24, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 23, "PORCENTAJE_CUPON_DENTAL": 4.17}, {"REGION": "1.0", "TIENDA": "4026 - WM GALERÍAS DEL VALLE", "TRAMITES_FORMALIZADOS": 16, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 16, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "1.0", "TIENDA": "4728 - SAMS MEXICALI", "TRAMITES_FORMALIZADOS": 28, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 28, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "1.0", "TIENDA": "4983 - SAMS PUERTO PEÑASCO", "TRAMITES_FORMALIZADOS": 18, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 18, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "1.0", "TIENDA": "6510 - WM PUERTO PEÑASCO", "TRAMITES_FORMALIZADOS": 15, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 15, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "11.0", "TIENDA": "2731 - WM EL MOLINITO", "TRAMITES_FORMALIZADOS": 26, "CUPON_DENTAL_ACEPTADO": 5, "CUPON_DENTAL_RECHAZADO": 21, "PORCENTAJE_CUPON_DENTAL": 19.23}, {"REGION": "11.0", "TIENDA": "6534 - SAMS PACHUCA", "TRAMITES_FORMALIZADOS": 65, "CUPON_DENTAL_ACEPTADO": 2, "CUPON_DENTAL_RECHAZADO": 63, "PORCENTAJE_CUPON_DENTAL": 3.08}, {"REGION": "11.0", "TIENDA": "6208 - SAMS EL MOLINITO", "TRAMITES_FORMALIZADOS": 82, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 81, "PORCENTAJE_CUPON_DENTAL": 1.22}, {"REGION": "11.0", "TIENDA": "4822 - WM CARDENAS TULANCINGO", "TRAMITES_FORMALIZADOS": 36, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 36, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "11.0", "TIENDA": "4946 - SAMS TULANCINGO", "TRAMITES_FORMALIZADOS": 50, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 50, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "11.0", "TIENDA": "5089 - WM SAN MARTIN TEXMELUCAN", "TRAMITES_FORMALIZADOS": 9, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 9, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "13.0", "TIENDA": "4973 - SAMS CIVAC", "TRAMITES_FORMALIZADOS": 59, "CUPON_DENTAL_ACEPTADO": 3, "CUPON_DENTAL_RECHAZADO": 56, "PORCENTAJE_CUPON_DENTAL": 5.08}, {"REGION": "13.0", "TIENDA": "5727 - WM JIUTEPEC", "TRAMITES_FORMALIZADOS": 67, "CUPON_DENTAL_ACEPTADO": 3, "CUPON_DENTAL_RECHAZADO": 64, "PORCENTAJE_CUPON_DENTAL": 4.48}, {"REGION": "13.0", "TIENDA": "2446 - WM AVERANDA", "TRAMITES_FORMALIZADOS": 37, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 36, "PORCENTAJE_CUPON_DENTAL": 2.7}, {"REGION": "13.0", "TIENDA": "8127 - SAMS ACAPULCO FARALLON", "TRAMITES_FORMALIZADOS": 51, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 50, "PORCENTAJE_CUPON_DENTAL": 1.96}, {"REGION": "13.0", "TIENDA": "3588 - WM PARAISO CUERNAVACA", "TRAMITES_FORMALIZADOS": 55, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 54, "PORCENTAJE_CUPON_DENTAL": 1.82}, {"REGION": "13.0", "TIENDA": "1684 - WM CHILPANCINGO", "TRAMITES_FORMALIZADOS": 22, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 22, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "13.0", "TIENDA": "2349 - WM ACAPULCO", "TRAMITES_FORMALIZADOS": 54, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 54, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "13.0", "TIENDA": "4090 - WM LOS ATRIOS", "TRAMITES_FORMALIZADOS": 49, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 49, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "13.0", "TIENDA": "4937 - SAMS CHILPANCINGO", "TRAMITES_FORMALIZADOS": 31, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 31, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "13.0", "TIENDA": "5239 - WM IGUALA DE INDEPENDECIA", "TRAMITES_FORMALIZADOS": 22, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 22, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "14.0", "TIENDA": "3293 - WM BLVD. RUIZ CORTINEZ", "TRAMITES_FORMALIZADOS": 6, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 6, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "14.0", "TIENDA": "4911 - SAMS VILLAHERMOSA GUAYABAL", "TRAMITES_FORMALIZADOS": 12, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 12, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "15.0", "TIENDA": "13 - CH TUXTLA CRYSTAL", "TRAMITES_FORMALIZADOS": 1, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 1, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "15.0", "TIENDA": "3127 - WM LIBRAMIENTO NORTE", "TRAMITES_FORMALIZADOS": 26, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 26, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "15.0", "TIENDA": "4914 - SAMS TAPACHULA", "TRAMITES_FORMALIZADOS": 45, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 45, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "15.0", "TIENDA": "6563 - SAMS TUXTLA GUTIERREZ", "TRAMITES_FORMALIZADOS": 47, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 47, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "16.0", "TIENDA": "6227 - SAMS COZUMEL", "TRAMITES_FORMALIZADOS": 21, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 21, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "19.0", "TIENDA": "6242 - SAMS CARRETERA 57", "TRAMITES_FORMALIZADOS": 12, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 11, "PORCENTAJE_CUPON_DENTAL": 8.33}, {"REGION": "19.0", "TIENDA": "2080 - WM MATEHUALA ARBOLEDAS", "TRAMITES_FORMALIZADOS": 19, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 18, "PORCENTAJE_CUPON_DENTAL": 5.26}, {"REGION": "19.0", "TIENDA": "6206 - SAMS SAN LUIS POTOSÍ", "TRAMITES_FORMALIZADOS": 64, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 63, "PORCENTAJE_CUPON_DENTAL": 1.56}, {"REGION": "19.0", "TIENDA": "4545 - WM RIO VERDE", "TRAMITES_FORMALIZADOS": 32, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 32, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "19.0", "TIENDA": "5171 - WM CD. VALLES CENTRO", "TRAMITES_FORMALIZADOS": 4, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 4, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "19.0", "TIENDA": "5296 - WM SAN REMO", "TRAMITES_FORMALIZADOS": 6, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 6, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "19.0", "TIENDA": "6213 - SAMS CD. VALLES", "TRAMITES_FORMALIZADOS": 19, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 19, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "19.0", "TIENDA": "6482 - WM GLORIETA SAN LUIS", "TRAMITES_FORMALIZADOS": 10, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 10, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "2.0", "TIENDA": "2049 - WM ZARAGOZA", "TRAMITES_FORMALIZADOS": 24, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 23, "PORCENTAJE_CUPON_DENTAL": 4.17}, {"REGION": "2.0", "TIENDA": "2089 - WM PLAZA MONUMENTAL", "TRAMITES_FORMALIZADOS": 24, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 24, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "2.0", "TIENDA": "2377 - WM CD. JUAREZ", "TRAMITES_FORMALIZADOS": 11, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 11, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "2.0", "TIENDA": "5331 - WM PORVENIR JUAREZ", "TRAMITES_FORMALIZADOS": 15, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 15, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "2.0", "TIENDA": "5764 - WM TORRES DEL SUR", "TRAMITES_FORMALIZADOS": 40, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 40, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "2.0", "TIENDA": "6584 - SAMS CD. JUAREZ", "TRAMITES_FORMALIZADOS": 49, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 49, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "20.0", "TIENDA": "6297 - SAMS MORELIA REFORMA", "TRAMITES_FORMALIZADOS": 19, "CUPON_DENTAL_ACEPTADO": 4, "CUPON_DENTAL_RECHAZADO": 15, "PORCENTAJE_CUPON_DENTAL": 21.05}, {"REGION": "20.0", "TIENDA": "6307 - SAMS CIUDAD GUZMAN", "TRAMITES_FORMALIZADOS": 29, "CUPON_DENTAL_ACEPTADO": 5, "CUPON_DENTAL_RECHAZADO": 24, "PORCENTAJE_CUPON_DENTAL": 17.24}, {"REGION": "20.0", "TIENDA": "4546 - WM ZACATECAS", "TRAMITES_FORMALIZADOS": 55, "CUPON_DENTAL_ACEPTADO": 9, "CUPON_DENTAL_RECHAZADO": 46, "PORCENTAJE_CUPON_DENTAL": 16.36}, {"REGION": "20.0", "TIENDA": "0-20 - CC GALERIAS ZACATECAS", "TRAMITES_FORMALIZADOS": 18, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 17, "PORCENTAJE_CUPON_DENTAL": 5.56}, {"REGION": "20.0", "TIENDA": "6219 - SAMS INDEPENDENCIA", "TRAMITES_FORMALIZADOS": 34, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 33, "PORCENTAJE_CUPON_DENTAL": 2.94}, {"REGION": "20.0", "TIENDA": "4936 - SAMS URUAPAN", "TRAMITES_FORMALIZADOS": 48, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 47, "PORCENTAJE_CUPON_DENTAL": 2.08}, {"REGION": "20.0", "TIENDA": "1512 - WM TERCER ANILLO", "TRAMITES_FORMALIZADOS": 8, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 8, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "20.0", "TIENDA": "3356 - WM LAZARO CARDENAS", "TRAMITES_FORMALIZADOS": 8, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 8, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "20.0", "TIENDA": "6215 - SAMS PATRIA", "TRAMITES_FORMALIZADOS": 9, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 9, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "20.0", "TIENDA": "6217 - SAMS ZAMORA", "TRAMITES_FORMALIZADOS": 43, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 43, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "20.0", "TIENDA": "6226 - SAMS LA PIEDAD", "TRAMITES_FORMALIZADOS": 28, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 28, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "20.0", "TIENDA": "6258 - SAMS PERIFÉRICO (ITESO)", "TRAMITES_FORMALIZADOS": 21, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 21, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "20.0", "TIENDA": "6834 - WM SAHUAYO", "TRAMITES_FORMALIZADOS": 40, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 40, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "20.0", "TIENDA": "8118 - SAMS AGUASCALIENTES", "TRAMITES_FORMALIZADOS": 41, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 41, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "21.0", "TIENDA": "6515 - WM TORREON NORTE", "TRAMITES_FORMALIZADOS": 26, "CUPON_DENTAL_ACEPTADO": 7, "CUPON_DENTAL_RECHAZADO": 19, "PORCENTAJE_CUPON_DENTAL": 26.92}, {"REGION": "21.0", "TIENDA": "4819 - WM FUENTES PIEDRAS NEGRAS", "TRAMITES_FORMALIZADOS": 41, "CUPON_DENTAL_ACEPTADO": 5, "CUPON_DENTAL_RECHAZADO": 36, "PORCENTAJE_CUPON_DENTAL": 12.2}, {"REGION": "21.0", "TIENDA": "3211 - WM INDEPENDENCIA TORREON", "TRAMITES_FORMALIZADOS": 35, "CUPON_DENTAL_ACEPTADO": 2, "CUPON_DENTAL_RECHAZADO": 33, "PORCENTAJE_CUPON_DENTAL": 5.71}, {"REGION": "21.0", "TIENDA": "2375 - WM TORREON", "TRAMITES_FORMALIZADOS": 63, "CUPON_DENTAL_ACEPTADO": 2, "CUPON_DENTAL_RECHAZADO": 61, "PORCENTAJE_CUPON_DENTAL": 3.17}, {"REGION": "21.0", "TIENDA": "1007 - WM HAROLD PAPE MONCLOVA", "TRAMITES_FORMALIZADOS": 11, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 11, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "21.0", "TIENDA": "5334 - WM CD. ACUÑA", "TRAMITES_FORMALIZADOS": 25, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 25, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "22.0", "TIENDA": "5728 - WM NORTE 2000", "TRAMITES_FORMALIZADOS": 12, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 11, "PORCENTAJE_CUPON_DENTAL": 8.33}, {"REGION": "22.0", "TIENDA": "1656 - WM CLUB DE GOLF", "TRAMITES_FORMALIZADOS": 16, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 15, "PORCENTAJE_CUPON_DENTAL": 6.25}, {"REGION": "22.0", "TIENDA": "1138 - WM DELICIAS", "TRAMITES_FORMALIZADOS": 20, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 20, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "22.0", "TIENDA": "1170 - WM PARRAL", "TRAMITES_FORMALIZADOS": 5, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 5, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "22.0", "TIENDA": "1623 - WM CD. CUAUHTEMOC", "TRAMITES_FORMALIZADOS": 11, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 11, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "22.0", "TIENDA": "2302 - WM CHIHUAHUA", "TRAMITES_FORMALIZADOS": 12, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 12, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "22.0", "TIENDA": "3033 - WM FUENTES MARES", "TRAMITES_FORMALIZADOS": 26, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 26, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "22.0", "TIENDA": "3358 - WM CORDILLERAS", "TRAMITES_FORMALIZADOS": 19, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 19, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "22.0", "TIENDA": "6234 - SAMS CUAUHTÉMOC", "TRAMITES_FORMALIZADOS": 38, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 38, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "22.0", "TIENDA": "6249 - SAMS DELICIAS", "TRAMITES_FORMALIZADOS": 10, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 10, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "22.0", "TIENDA": "6251 - SAMS H. DEL PARRAL", "TRAMITES_FORMALIZADOS": 6, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 6, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "22.0", "TIENDA": "8240 - SAMS CHIHUAHUA", "TRAMITES_FORMALIZADOS": 53, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 53, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "23.0", "TIENDA": "4950 - SAMS MATAMOROS", "TRAMITES_FORMALIZADOS": 58, "CUPON_DENTAL_ACEPTADO": 5, "CUPON_DENTAL_RECHAZADO": 53, "PORCENTAJE_CUPON_DENTAL": 8.62}, {"REGION": "23.0", "TIENDA": "3630 - WM LAS ADELITAS", "TRAMITES_FORMALIZADOS": 37, "CUPON_DENTAL_ACEPTADO": 3, "CUPON_DENTAL_RECHAZADO": 34, "PORCENTAJE_CUPON_DENTAL": 8.11}, {"REGION": "23.0", "TIENDA": "3091 - WM AVE. REFORMA", "TRAMITES_FORMALIZADOS": 51, "CUPON_DENTAL_ACEPTADO": 4, "CUPON_DENTAL_RECHAZADO": 47, "PORCENTAJE_CUPON_DENTAL": 7.84}, {"REGION": "23.0", "TIENDA": "4801 - SAMS CD. VICTORIA", "TRAMITES_FORMALIZADOS": 41, "CUPON_DENTAL_ACEPTADO": 3, "CUPON_DENTAL_RECHAZADO": 38, "PORCENTAJE_CUPON_DENTAL": 7.32}, {"REGION": "23.0", "TIENDA": "3719 - WM MATAMOROS", "TRAMITES_FORMALIZADOS": 22, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 21, "PORCENTAJE_CUPON_DENTAL": 4.55}, {"REGION": "23.0", "TIENDA": "2540 - WM VICTORIA CENTRO", "TRAMITES_FORMALIZADOS": 23, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 23, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "23.0", "TIENDA": "4941 - SAMS REYNOSA", "TRAMITES_FORMALIZADOS": 53, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 53, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "23.0", "TIENDA": "890 - WM GARITA", "TRAMITES_FORMALIZADOS": 31, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 31, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "3.0", "TIENDA": "6577 - SAMS TAMPICO", "TRAMITES_FORMALIZADOS": 100, "CUPON_DENTAL_ACEPTADO": 9, "CUPON_DENTAL_RECHAZADO": 91, "PORCENTAJE_CUPON_DENTAL": 9.0}, {"REGION": "3.0", "TIENDA": "2378 - WM TAMPICO", "TRAMITES_FORMALIZADOS": 25, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 24, "PORCENTAJE_CUPON_DENTAL": 4.0}, {"REGION": "3.0", "TIENDA": "1205 - WM ALIJADORES", "TRAMITES_FORMALIZADOS": 26, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 25, "PORCENTAJE_CUPON_DENTAL": 3.85}, {"REGION": "3.0", "TIENDA": "1902 - WM ARPTO TAMPICO", "TRAMITES_FORMALIZADOS": 22, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 22, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "3.0", "TIENDA": "36 - CH TAMPICO MADERO", "TRAMITES_FORMALIZADOS": 2, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 2, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "3.0", "TIENDA": "3608 - WM PLAYA MIRAMAR", "TRAMITES_FORMALIZADOS": 39, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 39, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "3.0", "TIENDA": "4025 - WM CD MADERO", "TRAMITES_FORMALIZADOS": 15, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 15, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.1", "TIENDA": "5055 - WM CONCORDIA", "TRAMITES_FORMALIZADOS": 14, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 13, "PORCENTAJE_CUPON_DENTAL": 7.14}, {"REGION": "4.1", "TIENDA": "1027 - WM SENDERO", "TRAMITES_FORMALIZADOS": 20, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 20, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.1", "TIENDA": "2179 - WM SAN NICOLAS", "TRAMITES_FORMALIZADOS": 12, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 12, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.1", "TIENDA": "3051 - SIN TIENDA", "TRAMITES_FORMALIZADOS": 1, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 1, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.1", "TIENDA": "3051 - WM PLAZA CENTRIKA", "TRAMITES_FORMALIZADOS": 11, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 11, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.1", "TIENDA": "4727 - SAMS UNIVERSIDAD MTY", "TRAMITES_FORMALIZADOS": 35, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 35, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.1", "TIENDA": "4809 - WM APODACA NORTE", "TRAMITES_FORMALIZADOS": 9, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 9, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.1", "TIENDA": "5801 - SIN TIENDA", "TRAMITES_FORMALIZADOS": 1, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 1, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.1", "TIENDA": "6204 - SAMS SAN NICOLAS", "TRAMITES_FORMALIZADOS": 45, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 45, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.1", "TIENDA": "6835 - WM LOMAS DE ANAHUAC", "TRAMITES_FORMALIZADOS": 18, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 18, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.2", "TIENDA": "1622 - WM GOMEZ MORIN", "TRAMITES_FORMALIZADOS": 12, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 11, "PORCENTAJE_CUPON_DENTAL": 8.33}, {"REGION": "4.2", "TIENDA": "6229 - SAMS CUMBRES", "TRAMITES_FORMALIZADOS": 51, "CUPON_DENTAL_ACEPTADO": 3, "CUPON_DENTAL_RECHAZADO": 48, "PORCENTAJE_CUPON_DENTAL": 5.88}, {"REGION": "4.2", "TIENDA": "6293 - SAMS SANTA CATARINA", "TRAMITES_FORMALIZADOS": 27, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 26, "PORCENTAJE_CUPON_DENTAL": 3.7}, {"REGION": "4.2", "TIENDA": "1139 - WM LA HUASTECA", "TRAMITES_FORMALIZADOS": 7, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 7, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.2", "TIENDA": "6293 - SIN TIENDA", "TRAMITES_FORMALIZADOS": 2, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 2, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.2", "TIENDA": "6392 - SAMS GONZALITOS", "TRAMITES_FORMALIZADOS": 44, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 44, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.3", "TIENDA": "1833 - WM LA PASTORA", "TRAMITES_FORMALIZADOS": 11, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 11, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.3", "TIENDA": "2076 - WM MIGUEL ALEMAN", "TRAMITES_FORMALIZADOS": 10, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 10, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.3", "TIENDA": "2676 - WM LA FE", "TRAMITES_FORMALIZADOS": 3, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 3, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.3", "TIENDA": "4138 - WM SC VILLA JUAREZ", "TRAMITES_FORMALIZADOS": 22, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 22, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.3", "TIENDA": "4548 - SIN TIENDA", "TRAMITES_FORMALIZADOS": 1, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 1, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "4.3", "TIENDA": "4991 - SIN TIENDA", "TRAMITES_FORMALIZADOS": 1, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 1, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "8.0", "TIENDA": "4901 - SAMS TEPEYAC", "TRAMITES_FORMALIZADOS": 86, "CUPON_DENTAL_ACEPTADO": 9, "CUPON_DENTAL_RECHAZADO": 77, "PORCENTAJE_CUPON_DENTAL": 10.47}, {"REGION": "8.0", "TIENDA": "1169 - WM MULTIPLAZA ARBOLEDAS", "TRAMITES_FORMALIZADOS": 20, "CUPON_DENTAL_ACEPTADO": 2, "CUPON_DENTAL_RECHAZADO": 18, "PORCENTAJE_CUPON_DENTAL": 10.0}, {"REGION": "8.0", "TIENDA": "4960 - SAMS TECÁMAC", "TRAMITES_FORMALIZADOS": 73, "CUPON_DENTAL_ACEPTADO": 7, "CUPON_DENTAL_RECHAZADO": 66, "PORCENTAJE_CUPON_DENTAL": 9.59}, {"REGION": "8.0", "TIENDA": "6263 - SAMS PUEBLA VIA CAPU", "TRAMITES_FORMALIZADOS": 58, "CUPON_DENTAL_ACEPTADO": 5, "CUPON_DENTAL_RECHAZADO": 53, "PORCENTAJE_CUPON_DENTAL": 8.62}, {"REGION": "8.0", "TIENDA": "6207 - SAMS CUAUTITLÁN IZCALLI", "TRAMITES_FORMALIZADOS": 49, "CUPON_DENTAL_ACEPTADO": 2, "CUPON_DENTAL_RECHAZADO": 47, "PORCENTAJE_CUPON_DENTAL": 4.08}, {"REGION": "8.0", "TIENDA": "6295 - SAMS PORTAL CENTRO", "TRAMITES_FORMALIZADOS": 27, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 26, "PORCENTAJE_CUPON_DENTAL": 3.7}, {"REGION": "8.0", "TIENDA": "2041 - WM TOLTECAS", "TRAMITES_FORMALIZADOS": 16, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 16, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "8.0", "TIENDA": "4968 - SAMS HIPERPLAZA TEXCOCO", "TRAMITES_FORMALIZADOS": 46, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 46, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "8.0", "TIENDA": "4986 - SAMS PERIFÉRICO CUAUTITLÁN", "TRAMITES_FORMALIZADOS": 27, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 27, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "8.0", "TIENDA": "6520 - WM ZARAGOZA PANTITLAN", "TRAMITES_FORMALIZADOS": 6, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 6, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "9.0", "TIENDA": "6247 - SAMS MULTIPLAZA ARAGON", "TRAMITES_FORMALIZADOS": 22, "CUPON_DENTAL_ACEPTADO": 2, "CUPON_DENTAL_RECHAZADO": 20, "PORCENTAJE_CUPON_DENTAL": 9.09}, {"REGION": "9.0", "TIENDA": "6243 - SAMS LA RAZA", "TRAMITES_FORMALIZADOS": 39, "CUPON_DENTAL_ACEPTADO": 1, "CUPON_DENTAL_RECHAZADO": 38, "PORCENTAJE_CUPON_DENTAL": 2.56}, {"REGION": "9.0", "TIENDA": "179 - CH PLAZA PUERTA ARAGON", "TRAMITES_FORMALIZADOS": 1, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 1, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "9.0", "TIENDA": "6232 - SAMS ECATEPEC CENTRO", "TRAMITES_FORMALIZADOS": 38, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 38, "PORCENTAJE_CUPON_DENTAL": 0.0}, {"REGION": "9.0", "TIENDA": "6287 - SAMS RIO DE LOS REMEDIOS", "TRAMITES_FORMALIZADOS": 30, "CUPON_DENTAL_ACEPTADO": 0, "CUPON_DENTAL_RECHAZADO": 30, "PORCENTAJE_CUPON_DENTAL": 0.0}], "cupon": [{"CUPON DENTAL": "ACEPTADO", "TOTAL_TRAMITES": 124, "PORCENTAJE_DEL_TOTAL": 3.46}, {"CUPON DENTAL": "RECHAZADO", "TOTAL_TRAMITES": 3457, "PORCENTAJE_DEL_TOTAL": 96.54}]};
+
+let chartRegion = null;
+let chartCupon = null;
+
+function formatoNumero(n) {
+    return Number(n || 0).toLocaleString("es-MX");
+}
+
+function formatoPorcentaje(n) {
+    return Number(n || 0).toFixed(2) + "%";
+}
+
+function sumar(lista, campo) {
+    return lista.reduce((acc, item) => acc + Number(item[campo] || 0), 0);
+}
+
+function llenarFiltroRegiones() {
+    const select = document.getElementById("regionSelect");
+    const regiones = [...new Set(DATA.tiendas.map(row => row.REGION))].sort();
+
+    regiones.forEach(region => {
+        const option = document.createElement("option");
+        option.value = region;
+        option.textContent = region;
+        select.appendChild(option);
+    });
+}
+
+function llenarFiltroTiendas() {
+    const region = document.getElementById("regionSelect").value;
+    const select = document.getElementById("tiendaSelect");
+    const tiendaActual = select.value;
+
+    select.innerHTML = '<option value="TODAS">Todas las tiendas</option>';
+
+    let filas = DATA.tiendas;
+
+    if (region !== "TODAS") {
+        filas = filas.filter(row => row.REGION === region);
+    }
+
+    const tiendas = [...new Set(filas.map(row => row.TIENDA))].sort();
+
+    tiendas.forEach(tienda => {
+        const option = document.createElement("option");
+        option.value = tienda;
+        option.textContent = tienda;
+        select.appendChild(option);
+    });
+
+    if (tiendas.includes(tiendaActual)) {
+        select.value = tiendaActual;
+    } else {
+        select.value = "TODAS";
+    }
+}
+
+function actualizarFiltroTiendasYDashboard() {
+    llenarFiltroTiendas();
+    actualizarDashboard();
+}
+
+function filasFiltradas() {
+    const region = document.getElementById("regionSelect").value;
+    const tienda = document.getElementById("tiendaSelect").value;
+
+    let filas = DATA.tiendas;
+
+    if (region !== "TODAS") {
+        filas = filas.filter(row => row.REGION === region);
+    }
+
+    if (tienda !== "TODAS") {
+        filas = filas.filter(row => row.TIENDA === tienda);
+    }
+
+    return filas;
+}
+
+function agruparPorRegion(filas) {
+    const mapa = {};
+
+    filas.forEach(row => {
+        const region = row.REGION;
+
+        if (!mapa[region]) {
+            mapa[region] = {
+                REGION: region,
+                TRAMITES_FORMALIZADOS: 0,
+                CUPON_DENTAL_ACEPTADO: 0,
+                CUPON_DENTAL_RECHAZADO: 0
+            };
+        }
+
+        mapa[region].TRAMITES_FORMALIZADOS += Number(row.TRAMITES_FORMALIZADOS || 0);
+        mapa[region].CUPON_DENTAL_ACEPTADO += Number(row.CUPON_DENTAL_ACEPTADO || 0);
+        mapa[region].CUPON_DENTAL_RECHAZADO += Number(row.CUPON_DENTAL_RECHAZADO || 0);
+    });
+
+    return Object.values(mapa).sort((a, b) => b.CUPON_DENTAL_ACEPTADO - a.CUPON_DENTAL_ACEPTADO);
+}
+
+function actualizarKpis() {
+    const region = document.getElementById("regionSelect").value;
+    const tienda = document.getElementById("tiendaSelect").value;
+    const rows = filasFiltradas();
+
+    let totalFormalizados = sumar(rows, "TRAMITES_FORMALIZADOS");
+    let totalAceptado = sumar(rows, "CUPON_DENTAL_ACEPTADO");
+    let totalRechazado = sumar(rows, "CUPON_DENTAL_RECHAZADO");
+
+    let porcentaje = totalFormalizados > 0
+        ? (totalAceptado / totalFormalizados) * 100
+        : 0;
+
+    document.getElementById("kpiFechaHasta").textContent = DATA.kpis.fecha_hasta;
+    document.getElementById("kpiFormalizados").textContent = formatoNumero(totalFormalizados);
+    document.getElementById("kpiAceptado").textContent = formatoNumero(totalAceptado);
+    document.getElementById("kpiPorcentaje").textContent = formatoPorcentaje(porcentaje);
+
+    document.getElementById("tablaRegionFiltro").textContent = region === "TODAS" ? "Todas" : region;
+    document.getElementById("tablaTiendaFiltro").textContent = tienda === "TODAS" ? "Todas" : tienda;
+    document.getElementById("tablaTotalFiltro").textContent = formatoNumero(totalFormalizados);
+    document.getElementById("tablaAceptadoFiltro").textContent = formatoNumero(totalAceptado);
+    document.getElementById("tablaRechazadoFiltro").textContent = formatoNumero(totalRechazado);
+    document.getElementById("tablaPorcentajeFiltro").textContent = formatoPorcentaje(porcentaje);
+}
+
+function crearGraficaRegion() {
+    const rows = agruparPorRegion(filasFiltradas());
+
+    const labels = rows.map(row => row.REGION);
+    const aceptados = rows.map(row => row.CUPON_DENTAL_ACEPTADO);
+    const totales = rows.map(row => row.TRAMITES_FORMALIZADOS);
+
+    if (chartRegion) {
+        chartRegion.destroy();
+    }
+
+    chartRegion = new Chart(document.getElementById("chartRegion"), {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: "Cupón dental aceptado",
+                    data: aceptados,
+                    backgroundColor: "#8b5cf6",
+                    borderRadius: 8
+                },
+                {
+                    label: "Trámites formalizados",
+                    data: totales,
+                    backgroundColor: "#c4b5fd",
+                    borderRadius: 8
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function crearGraficaCupon() {
+    const rows = filasFiltradas();
+
+    const totalAceptado = sumar(rows, "CUPON_DENTAL_ACEPTADO");
+    const totalRechazado = sumar(rows, "CUPON_DENTAL_RECHAZADO");
+
+    const labels = ["ACEPTADO", "RECHAZADO"];
+    const valores = [totalAceptado, totalRechazado];
+
+    if (chartCupon) {
+        chartCupon.destroy();
+    }
+
+    chartCupon = new Chart(document.getElementById("chartCupon"), {
+        type: "doughnut",
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    data: valores,
+                    backgroundColor: [
+                        "#7c3aed",
+                        "#c4b5fd"
+                    ]
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+}
+
+function llenarTablaTiendas() {
+    const tbody = document.querySelector("#tablaTiendas tbody");
+    tbody.innerHTML = "";
+
+    const rows = filasFiltradas().sort((a, b) => {
+        return b.CUPON_DENTAL_ACEPTADO - a.CUPON_DENTAL_ACEPTADO;
+    });
+
+    rows.forEach(row => {
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td><span class="badge">${row.REGION}</span></td>
+            <td>${row.TIENDA}</td>
+            <td>${formatoNumero(row.TRAMITES_FORMALIZADOS)}</td>
+            <td>${formatoNumero(row.CUPON_DENTAL_ACEPTADO)}</td>
+            <td>${formatoNumero(row.CUPON_DENTAL_RECHAZADO)}</td>
+            <td><strong>${formatoPorcentaje(row.PORCENTAJE_CUPON_DENTAL)}</strong></td>
+        `;
+
+        tbody.appendChild(tr);
+    });
+}
+
+function actualizarDashboard() {
+    actualizarKpis();
+    crearGraficaRegion();
+    crearGraficaCupon();
+    llenarTablaTiendas();
+}
+
+llenarFiltroRegiones();
+llenarFiltroTiendas();
+
+document.getElementById("fechaHastaHeader").textContent = DATA.kpis.fecha_hasta;
+document.getElementById("fechaGeneracion").textContent = DATA.kpis.fecha_generacion;
+
+actualizarDashboard();
+
+</script>
+
+</body>
+</html>
